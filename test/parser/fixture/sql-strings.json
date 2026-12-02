@@ -38,6 +38,22 @@
     }
   },
   {
+    "name": "reads Integrated Security=SSPI as true",
+    "connection_string": "Server=h;Integrated Security=SSPI",
+    "expected": {
+      "data source": "h",
+      "integrated security": true
+    }
+  },
+  {
+    "name": "reads the Trusted_Connection alias with sspi as true",
+    "connection_string": "Server=h;Trusted_Connection=sspi",
+    "expected": {
+      "data source": "h",
+      "integrated security": true
+    }
+  },
+  {
     "name": "uses the default for an empty boolean or number value",
     "connection_string": "Server=h;TrustServerCertificate=;Connect Timeout=;Database=d",
     "expected": {
