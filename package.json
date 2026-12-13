@@ -23,7 +23,7 @@
     "prepare": "tsc",
     "build": "tsc",
     "lint": "eslint ./src ./test",
-    "test": "tsx --test test/**/*.test.ts",
+    "test": "tsx --test test/**/*.test.ts test/*.test.ts",
     "test:coverage": "c8 --reporter=cobertura -- tsx --test test/**/*.test.ts test/*.test.ts",
     "test:workflow": "npm run test --silent"
   },
