@@ -24,8 +24,36 @@ describe('builder', () => {
         assert.equal(built, 'single={\'value};double={"value"};inner=val\'ue"');
     });
 
+    it('quotes values that contain a special character from the ODBC list', () => {
+        [...'[]{}(),;?*=!@'].forEach((char) => {
+            const escaped = char === '}' ? '}}' : char;
+            assert.equal(build({ key: `a${char}b` }), `key={a${escaped}b}`, `value with ${JSON.stringify(char)}`);
+        });
+    });
+
+    it('quotes values that contain `(` or `)` at any position', () => {
+        const built = build({
+            open: 'a(b',
+            openEnd: 'pass(',
+            openStart: '(abc',
+            close: 'a)b',
+            both: '(local)',
+            pipeOpen: 'a|(b',
+        });
+        assert.equal(built, 'open={a(b};openEnd={pass(};openStart={(abc};close={a)b};both={(local)};pipeOpen={a|(b}');
+    });
+
+    it('does not quote a value whose only special character is `|`', () => {
+        assert.equal(build({ key: 'a|b' }), 'key=a|b');
+        assert.equal(build({ key: '|' }), 'key=|');
+    });
+
+    it('does not quote again a value that is already in braces', () => {
+        assert.equal(build({ key: '{a(b}' }), 'key={a(b}');
+    });
+
     it('builds values that parse back to the same value', () => {
-        const values = [' secret ', '\'abc', '"x"', '\'', '"', ' ', '\t', 'a value', 'val\'ue"', '{a}}b', 'a;b', 'a=b'];
+        const values = [' secret ', '\'abc', '"x"', '\'', '"', ' ', '\t', 'a value', 'val\'ue"', '{a}}b', 'a;b', 'a=b', 'a(b', 'pass(', 'a|b'];
         values.forEach((value) => {
             assert.equal(parse(build({ key: value })).get('key'), value, `round trip of ${JSON.stringify(value)}`);
         });

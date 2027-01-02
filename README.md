@@ -122,3 +122,26 @@ console.log(parsed.get('a number', 'boolean')); // true
 ```
 
 `get(key, 'boolean')` gives `false` for `false`, `no` and `0`, in any case and with any surrounding whitespace, and for an empty value. Any other value gives `true`. `get(key, 'number')` uses `parseInt()`. For an empty value, `toSchema()` uses the schema default instead (see [Custom schemas](#custom-schemas)).
+
+## Building connection strings
+
+`build()` makes a connection string from an object of keys and values. It writes the ODBC format that the Microsoft ODBC Driver for SQL Server reads ([MS-ODBCSTR](https://learn.microsoft.com/en-us/openspecs/sql_server_protocols/ms-odbcstr/)).
+
+```ts
+import { build } from '@tediousjs/connection-string';
+
+const connectionString = build({
+    Server: 'myhost,1433',
+    Database: 'app',
+    Uid: 'sa',
+    Pwd: 'pa;ss}word',
+    Encrypt: true,
+});
+console.log(connectionString); // Server={myhost,1433};Database=app;Uid=sa;Pwd={pa;ss}}word};Encrypt=Yes
+```
+
+- `true` and `false` become `Yes` and `No`. `null` and `undefined` become an empty value.
+- A value goes in braces (`{...}`) if it contains any of `[]{}(),;?*=!@`, starts or ends with whitespace, or starts with `'` or `"`. Inside the braces, each `}` is written as `}}`.
+- A value that is already in braces, with each `}` inside it written as `}}`, is written unchanged. The braces are not part of the value, so `parse()` and ODBC drivers read `{abc}` as `abc`.
+- A `=` in a key is written as `==`, which `parse()` reads back. ODBC keys cannot contain `=`.
+- The output is not a SqlClient (ADO.NET) connection string, because SqlClient does not read `{` as a quote character.

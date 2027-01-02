@@ -25,8 +25,9 @@ function needsQuotes(val: string): boolean {
     if (isQuoted(val)) {
         return false;
     }
-    // the parser trims unquoted values, and reads a leading `'` or `"` as an opening quote
-    return val !== val.trim() || /^['"]/.test(val) || !!val.match(/\[|]|{|}|\|\(|\)|,|;|\?|\*|=|!|@/)?.length;
+    // the parser trims unquoted values, and reads a leading `'` or `"` as an opening quote.
+    // ODBC SQLDriverConnect says to put a value that contains any of []{}(),;?*=!@ in braces.
+    return val !== val.trim() || /^['"]/.test(val) || /[[\]{}(),;?*=!@]/.test(val);
 }
 
 function encodeTuple(key: string, value: ValidDataTypes): [string, string] {
